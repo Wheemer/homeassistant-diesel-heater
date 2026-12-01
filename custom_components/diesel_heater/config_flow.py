@@ -17,8 +17,8 @@ from homeassistant.helpers import selector
 from . import mxr_protocol as wire
 from .blf import BLF_PROTOCOL, CONF_BLF, is_blf_name
 from .const import (
-    ABBA_MAX_LEVEL,
-    MAX_LEVEL,
+    PROTOCOL_MODE_FDIK,
+    heater_max_level,
     CONF_FUEL_RATES,
     CONF_AUTO_OFFSET_MAX,
     CONF_CRONUS_HEATER_MODEL,
@@ -443,7 +443,7 @@ class VevorHeaterOptionsFlowHandler(config_entries.OptionsFlow):
         """Use detected transport capabilities, not a configured field's presence."""
         coordinator = getattr(self.config_entry, "runtime_data", None)
         mode = getattr(coordinator, "protocol_mode", None)
-        if self.config_entry.data.get(CONF_BLF) is True or mode == BLF_PROTOCOL:
+        if self.config_entry.data.get(CONF_BLF) is True or mode in (BLF_PROTOCOL, PROTOCOL_MODE_FDIK):
             return set()
         # An unloaded entry has no validated protocol. Keep recovery credentials
         # editable, but never advertise Cronus model selection without evidence.
@@ -471,8 +471,9 @@ class VevorHeaterOptionsFlowHandler(config_entries.OptionsFlow):
 
     def _fuel_schema(self) -> vol.Schema:
         """Build only the selected heater's supported level inputs."""
-        mode = getattr(getattr(self.config_entry, "runtime_data", None), "protocol_mode", None)
-        maximum = ABBA_MAX_LEVEL if mode == 5 else MAX_LEVEL
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        mode = getattr(coordinator, "protocol_mode", 0)
+        maximum = heater_max_level(mode, getattr(coordinator, "data", {}))
         saved = self.config_entry.data.get(CONF_FUEL_RATES)
         return vol.Schema({
             vol.Optional(f"level_{level}", default=fuel_rate_for_level(level, saved)):
