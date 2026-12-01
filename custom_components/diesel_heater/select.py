@@ -221,8 +221,6 @@ class VevorHeaterModeSelect(SelectEntity):
         """Return the reported control mode or a known operating state."""
         if not self.coordinator.data.get("connected"):
             return None
-        if self.coordinator.data.get("running_mode") == AA_MAX_HEAT_MODE and self.coordinator.supports_aa_max_heat is True:
-            return AA_MAX_HEAT_NAME
         return reported_running_mode(self.coordinator)
 
     async def async_select_option(self, option: str) -> None:

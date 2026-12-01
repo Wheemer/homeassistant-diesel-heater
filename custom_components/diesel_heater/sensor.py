@@ -28,8 +28,6 @@ from .const import (
     DOMAIN,
     RUNNING_MODE_MANUAL,
     RUNNING_STEP_RUNNING,
-    AA_MAX_HEAT_MODE,
-    AA_MAX_HEAT_NAME,
     RUNNING_MODE_NAMES,
     PROTOCOL_MODE_FDIK,
 )
@@ -459,13 +457,11 @@ class VevorRunningModeSensor(VevorSensorBase):
     @property
     def native_value(self) -> str | None:
         """Return the state."""
-        if (reported := reported_running_mode(self.coordinator)) is not None:
-            return reported
         mode = self.coordinator.data.get("running_mode")
         if self.coordinator.protocol_mode == PROTOCOL_MODE_FDIK:
             return RUNNING_MODE_NAMES.get(mode) if self.coordinator.data.get("set_level") is not None else None
-        if mode == AA_MAX_HEAT_MODE and self.coordinator.supports_aa_max_heat is True:
-            return AA_MAX_HEAT_NAME
+        if (reported := reported_running_mode(self.coordinator)) is not None:
+            return reported
         if mode is None or mode == RUNNING_MODE_MANUAL:
             return None
         return f"Unknown ({mode})"

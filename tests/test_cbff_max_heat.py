@@ -46,6 +46,7 @@ def test_cbff_max_heat_status_and_power_commands_preserve_native_mode(encrypted)
         p.set_device_sn(serial)
         frame = p._encrypt_cbff(frame, serial)
     h.data.update(p.parse(frame))
+    h.data["connected"] = True
 
     assert VevorHeaterModeSelect(h).current_option == "Max Heat"
     assert VevorRunningModeSensor(h).native_value == "Max Heat"
