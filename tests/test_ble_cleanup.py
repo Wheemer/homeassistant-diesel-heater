@@ -87,33 +87,41 @@ async def test_failed_disconnect_of_dropped_link_releases_client(release):
 
 
 @pytest.mark.asyncio
-async def test_repeated_failed_disconnect_eventually_releases_client():
+async def test_repeated_failed_disconnect_retains_live_client():
     coordinator = create_mock_coordinator()
     client = MagicMock()
     client.is_connected = True
     client.disconnect = AsyncMock(side_effect=TimeoutError())
     coordinator._client = client
-    for _ in range(2):
+    for _ in range(5):
         with pytest.raises(TimeoutError):
             await coordinator._cleanup_connection()
         assert coordinator._client is client
-    await coordinator._cleanup_connection()
-    assert coordinator._client is None
-    assert client.disconnect.await_count == 3
+    assert client.disconnect.await_count == 5
 
 
 @pytest.mark.asyncio
-async def test_successful_disconnect_resets_failure_count():
+async def test_successful_disconnect_after_failures_keeps_next_client_owned():
     coordinator = create_mock_coordinator()
     client = MagicMock()
     client.is_connected = True
-    client.disconnect = AsyncMock(side_effect=[TimeoutError(), TimeoutError(), None])
+    calls = 0
+
+    async def disconnect():
+        nonlocal calls
+        calls += 1
+        if calls < 3:
+            raise TimeoutError()
+        client.is_connected = False
+
+    client.disconnect = AsyncMock(side_effect=disconnect)
     coordinator._client = client
     for _ in range(2):
         with pytest.raises(TimeoutError):
             await coordinator._cleanup_connection()
     await coordinator._cleanup_connection()
     assert coordinator._client is None
+    assert client.is_connected is False
 
     second = MagicMock()
     second.is_connected = True
