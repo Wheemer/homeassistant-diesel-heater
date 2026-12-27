@@ -2,6 +2,9 @@
   <img src="https://raw.githubusercontent.com/Spettacolo83/homeassistant-diesel-heater/main/docs/images/logo@2x.png" alt="Diesel Heater" height="120"/>
 </p>
 
+**PR #202 test build:** [installation and testing instructions](docs/TESTING_PR202.md).
+
+
 <h1 align="center">Diesel Heater - Home Assistant Integration</h1>
 
 <p align="center">

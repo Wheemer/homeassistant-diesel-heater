@@ -14,6 +14,11 @@ History:
 from __future__ import annotations
 
 import json
+import re
+import tomllib
+from urllib.parse import parse_qs, urlsplit
+
+from packaging.requirements import Requirement
 from pathlib import Path
 
 import pytest
@@ -100,19 +105,34 @@ def test_manifest_json_is_valid_json_and_has_required_fields():
 
 
 def test_manifest_requirement_pin_is_concrete():
-    """Every requirement must declare an exact or lower-bound pin.
+    """Every requirement must pin a version or immutable checksummed source.
 
     HACS resolves requirements at install time against PyPI; an unpinned
     package can silently pull a version missing a symbol we import
     (that was the root cause of beta.3/beta.4, where #66 renamed a
     constant in the bundled library without a corresponding PyPI publish).
     """
-    for req in _load_manifest()["requirements"]:
-        assert any(op in req for op in (">=", "==", "~=")), (
-            f"requirement {req!r} has no version constraint — "
-            "pin it to the exact version published on PyPI"
-        )
+    for requirement in _load_manifest()["requirements"]:
+        parsed = Requirement(requirement)
+        if parsed.url:
+            _assert_fork_source_pin(parsed)
+        else:
+            assert any(op in requirement for op in (">=", "==", "~="))
+
+
+def _assert_fork_source_pin(requirement: Requirement) -> None:
+    """The testing dependency must identify immutable source and archive bytes."""
+    assert requirement.name == "diesel-heater-ble"
+    url = urlsplit(requirement.url)
+    assert url.scheme == "https" and url.netloc == "github.com"
+    assert re.fullmatch(r"/Wheemer/homeassistant-diesel-heater/archive/[0-9a-f]{40}\.zip", url.path)
+    fragment = parse_qs(url.fragment)
+    assert fragment["subdirectory"] == ["diesel_heater_ble"]
+    assert len(fragment["sha256"]) == 1
+    assert re.fullmatch(r"[0-9a-f]{64}", fragment["sha256"][0])
 
 
 def test_manifest_requires_protocol_release():
-    assert "diesel-heater-ble>=0.3.17" in _load_manifest()["requirements"]
+    _assert_fork_source_pin(Requirement(_load_manifest()["requirements"][0]))
+    project = tomllib.loads((Path(__file__).parents[1] / "diesel_heater_ble/pyproject.toml").read_text())
+    assert project["project"]["version"] == "0.3.17.dev2021"
