@@ -109,6 +109,6 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/Spettacolo83/homeassistant-diesel-heater/issues",
   "loggers": ["diesel_heater_ble"],
-  "requirements": ["diesel-heater-ble @ https://github.com/Wheemer/homeassistant-diesel-heater/archive/c6ee5fadaf63bf117a85a4b09fdfacc82a882232.zip#subdirectory=diesel_heater_ble&sha256=205eae981ae2fcaf831e0b7884ef71f06c933872032be580668dcb7f06af8c16"],
+  "requirements": ["diesel-heater-ble@https://github.com/Wheemer/homeassistant-diesel-heater/archive/c6ee5fadaf63bf117a85a4b09fdfacc82a882232.zip#subdirectory=diesel_heater_ble&sha256=205eae981ae2fcaf831e0b7884ef71f06c933872032be580668dcb7f06af8c16"],
   "version": "2.1.5.3+pr202.1"
 }
