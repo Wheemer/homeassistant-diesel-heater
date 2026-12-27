@@ -1,7 +1,7 @@
 # Testing Release between polls from this fork
 
 This fork's `main` contains upstream v2.1.5.3 plus PR #202, including the
-failed-poll cleanup fix. The build is labelled `2.1.5.3+pr202.1`.
+failed-poll cleanup fix and the AA66 notification cleanup correction. The build is labelled `2.1.5.3+pr202.2`.
 
 The matching BLE dependency installs automatically from an immutable commit
 archive in this fork, verified with SHA256. Its version is `0.3.17.dev2021`,
